@@ -1,26 +1,53 @@
-name: FIRST BOOT version
+name: FIRST BOOT Pages
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'app.js', 'style.css', '.github/workflows/version.yml']
   workflow_dispatch:
 permissions:
   contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
 jobs:
-  version:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Generate build metadata
-        run: |
-          python - <<'PY'
-          import json, os
-          from datetime import datetime, timezone
-          data = {"version": "2.3." + os.environ["GITHUB_RUN_NUMBER"], "commit": os.environ["GITHUB_SHA"], "built": datetime.now(timezone.utc).isoformat()}
-          with open("version.json", "w") as f:
-              json.dump(data, f)
-          PY
-      - uses: actions/upload-artifact@v4
         with:
-          name: first-boot-version
-          path: version.json
+          fetch-depth: 0
+      - name: Validate and prepare site
+        run: |
+          node --check app.js
+          mkdir -p _site
+          cp index.html app.js style.css _site/
+          python - <<'PY'
+          import json, os, subprocess, re
+          from datetime import datetime, timezone
+          from pathlib import Path
+          version = "2.3.1." + os.environ["GITHUB_RUN_NUMBER"]
+          history = []
+          for line in subprocess.check_output(["git","log","-12","--format=%as%x09%s"], text=True).splitlines():
+              date, subject = line.split("\t", 1)
+              history.append({"date":date,"subject":subject})
+          data = {"version":version,"commit":os.environ["GITHUB_SHA"],"built":datetime.now(timezone.utc).isoformat(),"history":history}
+          Path("_site/version.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+          p=Path("_site/index.html")
+          h=p.read_text(encoding="utf-8").replace("</head>", '<meta name="fb-version" content="'+version+'"></head>')
+          h=re.sub(r'\[ ONLINE \] · v[0-9.]+', '[ ONLINE ] · v'+version, h)
+          p.write_text(h, encoding="utf-8")
+          PY
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
