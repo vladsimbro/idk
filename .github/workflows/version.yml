@@ -1,0 +1,26 @@
+name: FIRST BOOT version
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'app.js', 'style.css', '.github/workflows/version.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate build metadata
+        run: |
+          python - <<'PY'
+          import json, os
+          from datetime import datetime, timezone
+          data = {"version": "2.3." + os.environ["GITHUB_RUN_NUMBER"], "commit": os.environ["GITHUB_SHA"], "built": datetime.now(timezone.utc).isoformat()}
+          with open("version.json", "w") as f:
+              json.dump(data, f)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: first-boot-version
+          path: version.json
