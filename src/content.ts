@@ -8,7 +8,7 @@ export interface Program {
 export const settings: Program[] = [
   {
     title: 'Частота монитора',
-    desc: 'Выбери нужный монитор и подходящую частоту обновления при родном разрешении в расширенных параметрах дисплея.',
+    desc: 'Выбери нужный монитор и частоту обновления при родном разрешении.',
     url: 'ms-settings:display-advanced',
     cmd: 'start ms-settings:display-advanced',
   },
@@ -32,7 +32,7 @@ export const settings: Program[] = [
   },
   {
     title: 'Фоновые приложения',
-    desc: 'Проверь разрешения отдельных приложений в их дополнительных параметрах. Не отключай системные службы.',
+    desc: 'Проверь разрешения фоновой работы приложений. Не отключай системные службы.',
     url: 'ms-settings:appsfeatures',
     cmd: 'start ms-settings:appsfeatures',
   },

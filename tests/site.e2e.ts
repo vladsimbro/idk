@@ -231,3 +231,42 @@ test('offers Happ directly when individual download links are inaccessible', asy
   await expect(section.getByRole('link', { name: 'Скачать Happ x64 ↓' })).toBeVisible()
   await expect(section.getByText('Нет подключения к интернету?', { exact: true })).toHaveCount(0)
 })
+
+test('driver sources cover chipset, OEM, connectivity, storage and peripherals', async ({ page }) => {
+  await page.goto('/')
+  const item = page.locator('#step-drivers')
+  await item.locator('.step-detail>summary').click()
+  const groups = item.locator('.driver-group')
+  await expect(groups).toHaveCount(5)
+  for (const summary of await groups.locator('summary').all()) await summary.click()
+  for (const name of [
+    'ASUS',
+    'MSI',
+    'AMD — чипсеты',
+    'Intel — центр загрузок',
+    'Realtek',
+    'Samsung SSD',
+    'Logitech',
+  ]) {
+    await expect(item.getByRole('link', { name: name + ' ↗', exact: true })).toBeVisible()
+  }
+  expect(await item.locator('.driver-links a').count()).toBe(22)
+})
+
+test('settings expand independently and catalog rows fit a narrow phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 })
+  await page.goto('/#settings')
+  const rows = page.locator('.setting-row')
+  await expect(rows).toHaveCount(6)
+  await expect(page.getByRole('link', { name: 'Открыть параметры ↗' })).toHaveCount(0)
+  await rows.first().locator('summary').first().click()
+  await expect(rows.first().getByRole('link', { name: 'Открыть параметры ↗' })).toBeVisible()
+  await rows.first().getByText('Команда для CMD', { exact: true }).click()
+  await expect(rows.first().locator('code')).toHaveText('start ms-settings:display-advanced')
+  await page.locator('.catalog summary').filter({ hasText: 'Работа' }).click()
+  await expect(page.locator('.catalog .program-row:visible')).toHaveCount(8)
+  await expect(page.getByRole('link', { name: 'Скачать LibreOffice' })).toBeVisible()
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+  ).toBe(0)
+})

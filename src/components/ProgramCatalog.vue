@@ -20,13 +20,24 @@ const recommended = computed(() =>
   <section id="settings">
     <div class="section-label">03 / WINDOWS SETTINGS</div>
     <h2>Настройка Windows</h2>
-    <div class="extras-grid">
-      <article v-for="item in settings" :key="item.title">
-        <h3><AppIcon :title="item.title" />{{ item.title }}</h3>
-        <p>{{ item.desc }}</p>
-        <a class="link" :href="item.url">Открыть параметры</a
-        ><CommandBlock v-if="item.cmd" :command="item.cmd" :notify="notify" />
-      </article>
+    <div class="settings-list">
+      <details v-for="item in settings" :key="item.title" class="setting-row">
+        <summary>
+          <AppIcon :title="item.title" />
+          <span class="setting-text"
+            ><strong>{{ item.title }}</strong
+            ><span>{{ item.desc }}</span></span
+          >
+          <span class="row-arrow" aria-hidden="true"></span>
+        </summary>
+        <div class="setting-body">
+          <a class="link primary" :href="item.url">Открыть параметры ↗</a>
+          <details v-if="item.cmd" class="setting-command">
+            <summary>Команда для CMD</summary>
+            <CommandBlock :command="item.cmd" :notify="notify" />
+          </details>
+        </div>
+      </details>
     </div>
     <details class="category">
       <summary>Резервная копия и точка восстановления</summary>
@@ -78,24 +89,40 @@ const recommended = computed(() =>
       <template v-for="g in catalog" :key="g.title"
         ><details class="category">
           <summary>{{ g.title }} · {{ g.items.length }}</summary>
-          <div class="extras-grid">
-            <article v-for="item in g.items" :key="item.title" :id="'catalog-' + programId(item)">
-              <h3><AppIcon :title="item.title" />{{ item.title }}</h3>
-              <p>{{ item.desc }}</p>
-              <a class="link" :href="item.url" target="_blank" rel="noopener noreferrer">Скачать ↗</a>
+          <div class="program-list">
+            <article
+              v-for="item in g.items"
+              :key="item.title"
+              :id="'catalog-' + programId(item)"
+              class="program-row"
+            >
+              <div class="program-info">
+                <h3><AppIcon :title="item.title" />{{ item.title }}</h3>
+                <p>{{ item.desc }}</p>
+              </div>
+              <div class="program-actions">
+                <label class="program-installed js-only">
+                  <input
+                    type="checkbox"
+                    :checked="!!done[programId(item)]"
+                    :aria-label="item.title + ': установлено'"
+                    @change="emit('change', programId(item), ($event.target as HTMLInputElement).checked)"
+                  />
+                  Установлено
+                </label>
+                <a
+                  class="link program-download"
+                  :href="item.url"
+                  :aria-label="'Скачать ' + item.title"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Скачать ↗</a
+                >
+              </div>
               <details v-if="item.cmd" class="program-command">
                 <summary>Команда для CMD</summary>
                 <CommandBlock :command="item.cmd" :notify="notify" />
               </details>
-              <label class="program-installed js-only"
-                ><input
-                  type="checkbox"
-                  :checked="!!done[programId(item)]"
-                  :aria-label="item.title + ': установлено'"
-                  @change="emit('change', programId(item), ($event.target as HTMLInputElement).checked)"
-                />
-                Установлено</label
-              >
             </article>
           </div>
         </details>

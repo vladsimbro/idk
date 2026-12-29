@@ -4,6 +4,7 @@ export interface Step {
   desc: string
   cmd?: string
   links: [string, string][]
+  sourceGroups?: { title: string; note: string; links: [string, string][] }[]
   optional: boolean
 }
 export const steps: Step[] = [
@@ -30,9 +31,66 @@ export const steps: Step[] = [
   {
     id: 'drivers',
     title: 'Проверка остальных драйверов',
-    desc: 'После Windows Update проверь устройства с ошибками. На сайте производителя конкретной материнской платы, ноутбука или готового ПК найди раздел поддержки. При необходимости установи драйвер чипсета, затем Ethernet, Wi-Fi, Bluetooth, звук и контроллер накопителей. Если команда ниже не показывает проблем, не переустанавливай всё наугад: проверь, что устройства работают.',
+    desc: 'После Windows Update проверь устройства с ошибками. Начни с поддержки производителя своей материнской платы, ноутбука или готового ПК и выбери точную модель. При необходимости установи драйверы чипсета, Ethernet, Wi-Fi, Bluetooth, звука, контроллеров накопителей, USB, камеры или других устройств. Если проблем нет и всё работает, не переустанавливай драйверы наугад.',
     cmd: 'pnputil /enum-devices /problem',
-    links: [['Intel — драйверы', 'https://www.intel.com/content/www/us/en/download-center/home.html']],
+    links: [],
+    sourceGroups: [
+      {
+        title: 'Материнская плата, ноутбук или готовый ПК',
+        note: 'Основной источник драйверов конкретной модели, включая звук, сетевые адаптеры и устройства ноутбука.',
+        links: [
+          ['ASUS', 'https://www.asus.com/support/download-center/'],
+          ['MSI', 'https://www.msi.com/support/download/'],
+          ['GIGABYTE', 'https://www.gigabyte.com/Support/Consumer/Download'],
+          ['ASRock', 'https://www.asrock.com/support/'],
+          ['Lenovo', 'https://pcsupport.lenovo.com/'],
+          ['HP', 'https://support.hp.com/us-en/drivers'],
+          ['Dell', 'https://www.dell.com/support/home/en-us?app=drivers'],
+          ['Acer', 'https://www.acer.com/us-en/support/drivers-and-manuals'],
+          [
+            'Microsoft Surface',
+            'https://support.microsoft.com/en-us/surface/drivers-firmware/download-drivers-and-firmware-for-surface',
+          ],
+        ],
+      },
+      {
+        title: 'Чипсет и контроллеры',
+        note: 'Выбирай AMD или Intel в зависимости от платформы. Для RAID, Intel RST/VMD и USB сначала проверь поддержку конкретной модели платы или ПК.',
+        links: [
+          ['AMD — чипсеты', 'https://www.amd.com/en/support/download/drivers.html'],
+          ['Intel — центр загрузок', 'https://www.intel.com/content/www/us/en/download-center/home.html'],
+        ],
+      },
+      {
+        title: 'Ethernet, Wi-Fi, Bluetooth и звук',
+        note: 'Для встроенных устройств сначала используй драйвер производителя ПК/платы. Qualcomm, MediaTek и Broadcom часто поставляются через него. Для отдельных адаптеров и звуковых карт используй поддержку их производителя.',
+        links: [
+          ['Realtek', 'https://www.realtek.com/download'],
+          ['TP-Link', 'https://www.tp-link.com/us/support/download/'],
+          ['Creative', 'https://support.creative.com/'],
+        ],
+      },
+      {
+        title: 'Накопители',
+        note: 'Обычные SSD и HDD работают со встроенными драйверами Windows. Для контроллеров RAID/VMD используй поддержку платы или ПК. Эти страницы нужны для поддержки конкретной модели накопителя, а не для обязательного обновления прошивки.',
+        links: [
+          ['Samsung SSD', 'https://semiconductor.samsung.com/consumer-storage/support/'],
+          ['Kingston SSD', 'https://www.kingston.com/en/support/technical/category/ssd'],
+          ['Western Digital', 'https://www.westerndigital.com/support'],
+          ['Seagate', 'https://www.seagate.com/support/downloads/'],
+        ],
+      },
+      {
+        title: 'Принтеры, сканеры и периферия',
+        note: 'Выбирай модель подключённого устройства. Для HP используй ссылку выше. Если твоего производителя нет в списке, найди его официальный раздел поддержки по названию модели.',
+        links: [
+          ['Canon', 'https://www.canon-europe.com/support/'],
+          ['Epson', 'https://www.epson.eu/en_EU/support'],
+          ['Brother', 'https://support.brother.com/'],
+          ['Logitech', 'https://support.logi.com/'],
+        ],
+      },
+    ],
     optional: false,
   },
   {

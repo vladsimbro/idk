@@ -81,6 +81,18 @@ const grouped = computed(() =>
               <summary>Команда для CMD</summary>
               <CommandBlock :command="s.cmd" :notify="notify" />
             </details>
+            <div v-if="s.sourceGroups" class="driver-sources">
+              <h4>Официальные источники драйверов</h4>
+              <details v-for="group in s.sourceGroups" :key="group.title" class="driver-group">
+                <summary>{{ group.title }}</summary>
+                <p>{{ group.note }}</p>
+                <ul class="driver-links">
+                  <li v-for="[name, url] in group.links" :key="url">
+                    <a :href="url" target="_blank" rel="noopener noreferrer">{{ name }} ↗</a>
+                  </li>
+                </ul>
+              </details>
+            </div>
           </details>
           <div data-guide-host="rows"></div>
         </div>
