@@ -223,3 +223,11 @@ test('no JavaScript on a narrow phone still provides navigation and readable row
   ).toBe(0)
   await context.close()
 })
+
+test('offers Happ directly when individual download links are inaccessible', async ({ page }) => {
+  await page.goto('/')
+  const section = page.locator('#network')
+  await expect(section.getByRole('heading', { name: 'Не открываются ссылки?' })).toBeVisible()
+  await expect(section.getByRole('link', { name: 'Скачать Happ x64 ↓' })).toBeVisible()
+  await expect(section.getByText('Нет подключения к интернету?', { exact: true })).toHaveCount(0)
+})

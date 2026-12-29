@@ -19,7 +19,7 @@ const ready = ref(false),
 const { queue, push: notify, update, dismiss, clear } = useNotices()
 const { version, history } = useVersion(update)
 const navigation = [
-  ['network', 'Доступ к интернету'],
+  ['network', 'Доступ к ссылкам'],
   ['diagnostic', 'Комплектующие'],
   ['steps', 'План установки'],
   ['settings', 'Настройки Windows'],
@@ -179,40 +179,25 @@ onUnmounted(() => {
         </section>
         <section id="network" class="diagnostic">
           <small>NETWORK / ACCESS</small>
-          <h2>Проверь доступ к интернету</h2>
-          <p>Если интернет уже работает, переходи к плану установки.</p>
-          <div class="links quick-start">
-            <a class="link primary" href="#steps">Перейти к плану установки</a>
+          <h2>Не открываются ссылки?</h2>
+          <p>
+            Если сайты драйверов и программ недоступны, скачай Happ, подключи свою конфигурацию прокси и
+            попробуй открыть ссылки снова. Happ — клиент, серверы он не предоставляет.
+          </p>
+          <div class="links">
+            <a
+              class="link primary"
+              href="https://github.com/Happ-proxy/happ-desktop/releases/latest/download/setup-Happ.x64.exe"
+              >Скачать Happ x64 ↓</a
+            >
+            <a
+              class="link"
+              href="https://github.com/Happ-proxy/happ-desktop/releases/latest"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Официальный GitHub ↗</a
+            >
           </div>
-          <details>
-            <summary>Нет подключения к интернету?</summary>
-            <p>
-              Проверь кабель или Wi-Fi. При отсутствии сетевого адаптера скачай драйвер на другом устройстве с
-              официального сайта производителя конкретной модели ПК или материнской платы и перенеси его через
-              USB.
-            </p>
-          </details>
-          <details>
-            <summary>Не открываются отдельные сайты?</summary>
-            <p>
-              Если нужен доступ через собственный прокси, установи Happ. Приложение не предоставляет серверы:
-              потребуется своя конфигурация.
-            </p>
-            <div class="links">
-              <a
-                class="link"
-                href="https://github.com/Happ-proxy/happ-desktop/releases/latest/download/setup-Happ.x64.exe"
-                >Скачать Happ x64 ↓</a
-              >
-              <a
-                class="link"
-                href="https://github.com/Happ-proxy/happ-desktop/releases/latest"
-                target="_blank"
-                rel="noopener noreferrer"
-                >Официальный GitHub ↗</a
-              >
-            </div>
-          </details>
         </section>
         <HardwareScanner :notify="notify" /><StepList
           :done="done"

@@ -969,9 +969,6 @@ pre code {
 .interactive .step-body {
   grid-column: 2;
 }
-.quick-start {
-  margin-top: 16px;
-}
 .program-command {
   width: 100%;
   min-width: 0;
