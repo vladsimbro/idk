@@ -19,7 +19,7 @@
     "test:lighthouse": "node scripts/lighthouse.mjs"
   },
   "dependencies": {
-    "@fontsource/jetbrains-mono": "^5.2.0",
+    "@fontsource/jetbrains-mono": "^6.0.1",
     "lucide-vue-next": "^0.468.0",
     "vue": "^3.5.0"
   },
