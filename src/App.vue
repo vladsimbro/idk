@@ -1,268 +1,189 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { steps } from './steps'
-import { programs, programId } from './content'
+import { nextTick, onMounted, onUnmounted, ref } from 'vue'
 import StepList from './components/StepList.vue'
 import HardwareScanner from './components/HardwareScanner.vue'
 import ProgramCatalog from './components/ProgramCatalog.vue'
+import WindowsSettings from './components/WindowsSettings.vue'
 import ContextGuide from './components/ContextGuide.vue'
-import { readStorage, writeStorage } from './lib/storage'
+import SectionNav from './components/SectionNav.vue'
+import ProgressSummary from './components/ProgressSummary.vue'
+import AccessHelp from './components/AccessHelp.vue'
+import NoticeHost from './components/NoticeHost.vue'
+import ReleaseHistory from './components/ReleaseHistory.vue'
+import SiteFooter from './components/SiteFooter.vue'
+import { guideKey, readGuidePreferences, writeStorage } from './lib/storage'
 import { useNotices } from './composables/notices'
 import { useVersion } from './composables/version'
-const ready = ref(false),
-  loading = ref(false),
-  bootlog = ref(false),
-  done = ref<Record<string, boolean>>({}),
-  disabled = ref(false),
-  navOpen = ref(false),
-  current = ref('network')
-const { queue, push: notify, update, dismiss, clear } = useNotices()
+import { useChecklist } from './composables/checklist'
+import { useViewport } from './composables/viewport'
+
+const ready = ref(false)
+const bootlog = ref(false)
+const reportDirty = ref(false)
+const guide = ref({ disabled: false, seen: [] as string[] })
+const { tick, schedule } = useViewport()
+const { done, completed, total, progress, nextId, nextTitle, optionalCompleted, change, reset } =
+  useChecklist()
+const { notice, updateVersion, push: notify, update, dismiss, dismissUpdate, undo, clear } = useNotices()
 const { version, history } = useVersion(update)
-const navigation = [
-  ['network', 'Доступ к ссылкам'],
-  ['diagnostic', 'Комплектующие'],
-  ['steps', 'План установки'],
-  ['settings', 'Настройки Windows'],
-  ['extras', 'Программы'],
-  ['maintenance', 'Очистка'],
-]
-const required = steps.filter((s) => !s.optional)
-const completed = computed(() => required.filter((s) => done.value[s.id]).length)
-const progress = computed(() => Math.round((completed.value / required.length) * 100))
-let frame = 0,
-  loaderTimeout: ReturnType<typeof setTimeout> | undefined
-function change(id: string, value: boolean) {
-  done.value = { ...done.value, [id]: value }
-  writeStorage('ready-done', done.value)
-  if (value)
-    notify(
-      'Шаг выполнен',
-      steps.find((s) => s.id === id)?.title ||
-        programs.find((p) => programId(p) === id)?.title ||
-        'Выполнено',
-    )
+
+function resetProgress(scope: 'required' | 'optional') {
+  if (scope === 'required' ? !completed.value : !optionalCompleted.value) return
+  const restore = reset(scope)
+  notify(
+    'Прогресс сброшен',
+    scope === 'required' ? 'Дополнительные отметки сохранены.' : 'Обязательные отметки сохранены.',
+    restore,
+  )
 }
-function reset() {
-  done.value = {}
-  writeStorage('ready-done', done.value)
-  notify('Прогресс сброшен', 'Можно начать заново.')
+function selectNext() {
+  if (!nextId.value) return
+  const row = document.getElementById('step-' + nextId.value)
+  const detail = row?.querySelector<HTMLDetailsElement>('.step-detail')
+  const category = row?.closest<HTMLDetailsElement>('.category')
+  if (category) category.open = true
+  if (detail) detail.open = true
+  void nextTick(() => {
+    row?.scrollIntoView({
+      block: 'center',
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    })
+    detail?.querySelector('summary')?.focus({ preventScroll: true })
+  })
+}
+function updateGuide(value: { disabled: boolean; seen: string[] }) {
+  guide.value = value
+  writeStorage(guideKey, value)
+  schedule()
 }
 function toggleGuide() {
-  disabled.value = !disabled.value
-  const saved = readStorage<Record<string, unknown>>('first-boot-guide-v1', {})
-  writeStorage('first-boot-guide-v1', { ...saved, disabled: disabled.value, seen: saved?.seen })
+  updateGuide({ ...guide.value, disabled: !guide.value.disabled })
+}
+function restartGuide() {
+  updateGuide({ disabled: false, seen: [] })
 }
 function refresh() {
+  if (
+    reportDirty.value &&
+    !window.confirm('Отчёт о комплектующих открыт. При обновлении он будет очищен. Обновить страницу?')
+  )
+    return
   const url = new URL(location.href)
   url.searchParams.set('refresh', Date.now().toString())
   location.replace(url.href)
 }
-function navCheck() {
-  frame = 0
-  let id = navigation[0][0]
-  for (const [key] of navigation) {
-    if (
-      (document.getElementById(key)?.getBoundingClientRect().top ?? Infinity) <=
-      Math.min(180, innerHeight / 3)
-    )
-      id = key
-  }
-  if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4)
-    id = navigation[navigation.length - 1][0]
-  current.value = id
-}
-function schedule() {
-  if (!frame) frame = requestAnimationFrame(navCheck)
+function onStorage(event: StorageEvent) {
+  if (event.key === guideKey) guide.value = readGuidePreferences()
 }
 onMounted(() => {
-  const saved = readStorage<unknown>('ready-done', {})
-  if (saved && typeof saved === 'object')
-    done.value = Object.fromEntries(
-      [...steps.map((s) => s.id), ...programs.map(programId)].map((id) => [
-        id,
-        (saved as Record<string, unknown>)[id] === true,
-      ]),
-    )
-  disabled.value = readStorage<{ disabled?: boolean }>('first-boot-guide-v1', {})?.disabled === true
+  guide.value = readGuidePreferences()
   ready.value = true
   try {
     if (!sessionStorage.getItem('first-boot-log')) {
       sessionStorage.setItem('first-boot-log', '1')
       bootlog.value = true
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        loading.value = true
-        loaderTimeout = setTimeout(() => (loading.value = false), 350)
-      }
     }
-  } catch {}
-  window.addEventListener('scroll', schedule, { passive: true })
-  window.addEventListener('resize', schedule)
-  document.addEventListener('toggle', schedule, true)
-  schedule()
+  } catch {
+    /* Storage can be disabled. */
+  }
+  window.addEventListener('storage', onStorage)
 })
 onUnmounted(() => {
-  clearTimeout(loaderTimeout)
-  cancelAnimationFrame(frame)
-  window.removeEventListener('scroll', schedule)
-  window.removeEventListener('resize', schedule)
-  document.removeEventListener('toggle', schedule, true)
+  window.removeEventListener('storage', onStorage)
   clear()
 })
 </script>
 <template>
   <div :class="{ interactive: ready }">
     <a class="skip-link" href="#main">К основному содержимому</a>
-    <Transition name="fade"
-      ><div v-if="loading" id="firstboot-loader" aria-hidden="true">
-        <div class="boot-title">FIRST BOOT<span class="cursor">_</span></div>
-        <div class="boot-label">SYSTEM INITIALIZED</div>
-        <div class="boot-segments"><i v-for="i in 20" :key="i"></i></div>
-        <div class="boot-label">[ READY ]</div>
-      </div></Transition
-    >
     <div class="layout">
-      <aside class="sidebar" :class="{ 'nav-open': navOpen }">
-        <div class="nav-title">[ QUICK ACCESS ]</div>
-        <button
-          id="nav-toggle"
-          class="js-only"
-          type="button"
-          :aria-expanded="navOpen"
-          aria-controls="quick"
-          @click="navOpen = !navOpen"
-          @keydown.esc="navOpen = false"
-        >
-          Разделы сайта {{ navOpen ? '▴' : '▾' }}
-        </button>
-        <nav id="quick" aria-label="Разделы сайта">
-          <a
-            v-for="[id, label] in navigation"
-            :key="id"
-            :href="'#' + id"
-            :class="{ current: ready && current === id }"
-            :aria-current="ready && current === id ? 'location' : undefined"
-            @click="navOpen = false"
-            >{{ label }}</a
-          >
-        </nav>
-      </aside>
+      <SectionNav :ready="ready" :tick="tick" />
       <main id="main">
-        <header>
-          <span class="brand">FIRST_BOOT.exe — SYSTEM INITIALIZATION</span
-          ><span class="status">[ READY ] · v{{ version }}</span
-          ><button class="guide-control js-only" type="button" :aria-pressed="!disabled" @click="toggleGuide">
-            {{ disabled ? 'Включить подсказки' : 'Отключить подсказки' }}
-          </button>
-        </header>
-        <div v-if="bootlog" id="bootlog" aria-hidden="true">
-          <span>› SYSTEM INITIALIZED</span><span>› READY</span>
-        </div>
-        <section class="hero">
-          <small>РУКОВОДСТВО · WINDOWS 11 · x64</small>
-          <h1>FIRST BOOT<span class="cursor">_</span><br /><em>Первые шаги после установки Windows.</em></h1>
-        </section>
-        <section class="progress js-only">
-          <div>
-            <strong>{{ completed }} из {{ required.length }} обязательных шагов завершено</strong
-            ><button type="button" @click="reset">Сбросить</button>
-          </div>
-          <div
-            id="bar"
-            role="progressbar"
-            aria-label="Прогресс установки"
-            :aria-valuenow="progress"
-            aria-valuemin="0"
-            aria-valuemax="100"
-          >
-            <span v-for="i in 20" :key="i" :class="{ filled: i <= Math.round(progress / 5) }"></span>
-          </div>
-        </section>
-        <section id="network" class="diagnostic">
-          <small>NETWORK / ACCESS</small>
-          <h2>Не открываются ссылки?</h2>
-          <p>
-            Если сайты драйверов и программ недоступны, скачай Happ, подключи свою конфигурацию прокси и
-            попробуй открыть ссылки снова. Happ — клиент, серверы он не предоставляет.
-          </p>
-          <div class="links">
-            <a
-              class="link primary"
-              href="https://github.com/Happ-proxy/happ-desktop/releases/latest/download/setup-Happ.x64.exe"
-              >Скачать Happ x64 ↓</a
-            >
-            <a
-              class="link"
-              href="https://github.com/Happ-proxy/happ-desktop/releases/latest"
-              target="_blank"
-              rel="noopener noreferrer"
-              >Официальный GitHub ↗</a
-            >
-          </div>
-        </section>
-        <HardwareScanner :notify="notify" /><StepList
-          :done="done"
-          :notify="notify"
-          @change="change"
-        /><ProgramCatalog :notify="notify" :done="done" @change="change" />
-        <StepList :done="done" :notify="notify" maintenance @change="change" />
-        <section id="changelog">
-          <details class="category">
-            <summary>Журнал изменений</summary>
-            <p>
-              <strong>v3.0 · 30.12.2026</strong> — Vue 3, TypeScript, тесты, локальные шрифты, статические
-              инструкции, улучшенная доступность и проверка отчётов.
-            </p>
-            <div v-if="history.length">
-              <p v-for="(entry, i) in history" :key="i">{{ entry.date }} · {{ entry.subject }}</p>
+        <header class="topbar">
+          <span class="topbar-path">first-boot / plan</span>
+          <span class="status">v{{ version }}</span>
+          <details class="help-menu progress-actions js-only">
+            <summary>Управление прогрессом</summary>
+            <div class="help-menu-actions">
+              <button type="button" :disabled="!completed" @click="resetProgress('required')">
+                Сбросить обязательные</button
+              ><button type="button" :disabled="!optionalCompleted" @click="resetProgress('optional')">
+                Сбросить дополнительные
+              </button>
             </div>
-            <p>
-              <strong>v2.3.1 · 29.12.2026</strong> — очистка устаревшего кода, версионирование сборок и
-              уточнение VRAM.
-            </p>
-            <p>
-              <strong>v2.3 · 29.12.2026</strong> — расширенный отчёт ПК, TXT, наборы программ, уведомления и
-              анимации.
-            </p>
-            <p>
-              <strong>v2.2 · декабрь 2026</strong> — упрощённый отчёт ПК, обучение, проверка обновлений и
-              экран загрузки.
-            </p>
-            <p>
-              <strong>v2.0–2.1 · декабрь 2026</strong> — компактные карточки, категории и переработка
-              диагностики.
-            </p>
-            <p><strong>v1.x · декабрь 2026</strong> — первоначальный чек-лист, команды и каталог программ.</p>
-            <a class="link" href="https://github.com/vladsimbro/idk/commits/main/">История коммитов ↗</a>
           </details>
-        </section>
-        <footer>
-          Официальные источники · 30.12.2026 · Сайт не запускает команды автоматически. Для ноутбуков и
-          готовых ПК приоритет — сайт производителя устройства. Windows 10 без ESU больше не получает обычные
-          обновления безопасности.
-          <details>
-            <summary>Конфиденциальность и безопасность</summary>
-            <p>
-              Отчёт обрабатывается в браузере и не отправляется на сервер. Прогресс и настройки подсказок
-              хранятся локально. Сайт проверяет собственный файл версии и не использует внешние шрифты или
-              аналитику. Внешние сайты имеют собственные политики. Команды выполняются только вручную.
-            </p>
+          <details class="help-menu js-only">
+            <summary>Подсказки</summary>
+            <div class="help-menu-actions">
+              <button
+                class="guide-control"
+                type="button"
+                :aria-pressed="!guide.disabled"
+                @click="toggleGuide"
+              >
+                {{ guide.disabled ? 'Включить подсказки' : 'Отключить подсказки' }}</button><button
+                type="button"
+                @click="restartGuide"
+              >
+                Начать обучение заново
+              </button>
+            </div>
           </details>
-        </footer>
+        </header>
+        <div class="hero plan-top">
+          <div class="hero-copy">
+            <small>РУКОВОДСТВО / WINDOWS 11</small>
+            <h1>
+              Подготовка системы<span class="cursor" :class="{ 'boot-once': bootlog }" aria-hidden="true"
+                >_</span
+              >
+            </h1>
+            <p>Обнови Windows, проверь устройства и настрой ПК.</p>
+            <div id="bootlog" :class="{ 'boot-once': bootlog }" aria-hidden="true">
+              <span>› SYSTEM INITIALIZED</span><span>› READY</span>
+            </div>
+          </div>
+          <ProgressSummary
+            :ready="ready"
+            :completed="completed"
+            :total="total"
+            :progress="progress"
+            :next-title="nextTitle"
+            :next-id="nextId"
+            @next="selectNext"
+          />
+        </div>
+        <div class="plan-grid">
+          <StepList :done="done" :notify="notify" :next-id="nextId" @change="change" />
+          <aside class="tools-panel" aria-label="Инструменты">
+            <h2>Инструменты</h2>
+            <HardwareScanner :notify="notify" @dirty="reportDirty = $event" />
+            <AccessHelp />
+          </aside>
+        </div>
+        <div class="extra-sections">
+          <WindowsSettings :notify="notify" />
+          <ProgramCatalog :notify="notify" :done="done" @change="change" />
+        </div>
+        <StepList :done="done" :notify="notify" maintenance @change="change" />
+        <ReleaseHistory :history="history" />
+        <SiteFooter />
       </main>
     </div>
-    <div id="guide-floating"></div>
-    <ContextGuide :ready="ready" :disabled="disabled" />
-    <div id="fb-notices" role="status" aria-live="polite" aria-atomic="true">
-      <Transition name="fade" mode="out-in"
-        ><div v-if="queue[0]" :key="queue[0].id" class="fb-notice">
-          <strong>{{ queue[0].title }}</strong>
-          <p>{{ queue[0].message }}</p>
-          <div v-if="queue[0].kind === 'update'" class="links">
-            <button class="primary" type="button" @click="refresh">Обновить</button
-            ><button type="button" @click="dismiss">Позже</button>
-          </div>
-        </div></Transition
-      >
-    </div>
+    <ContextGuide
+      :ready="ready"
+      :disabled="guide.disabled"
+      :seen="guide.seen"
+      :tick="tick"
+      @seen="updateGuide({ ...guide, seen: $event })"
+    />
+    <NoticeHost
+      :notice="notice"
+      :version="updateVersion"
+      @undo="undo"
+      @dismiss="dismiss"
+      @refresh="refresh"
+      @later="dismissUpdate"
+    />
   </div>
 </template>

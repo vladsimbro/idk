@@ -1,0 +1,170 @@
+/* Settings and program catalog share a single, compact list pattern. */
+.settings-list,
+.program-list {
+  border: 1px solid var(--border);
+  background: var(--panel);
+}
+.setting-row {
+  margin: 0;
+}
+.setting-row + .setting-row,
+.program-row + .program-row {
+  border-top: 1px solid var(--border);
+}
+.setting-row > summary {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  min-height: 60px;
+}
+.setting-row > summary::-webkit-details-marker {
+  display: none;
+}
+.setting-row > summary:hover,
+.setting-row[open] > summary {
+  background: #1d2c24;
+}
+.setting-text {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.setting-text strong {
+  font-size: 13px;
+}
+.setting-text > span {
+  font: 13px/1.5 var(--sans);
+  color: var(--muted);
+}
+.row-arrow {
+  color: var(--accent);
+  text-align: center;
+}
+.row-arrow:before {
+  content: '+';
+}
+.setting-row[open] .row-arrow:before {
+  content: '−';
+}
+.setting-body {
+  padding: 0 12px 14px;
+}
+.program-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 12px 14px;
+}
+.program-info {
+  min-width: 0;
+}
+.program-info h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.program-info p {
+  margin: 4px 0 0 28px;
+  font-size: 13px;
+}
+.program-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-left: 28px;
+}
+.program-installed {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 12px var(--sans);
+  color: var(--muted);
+  min-height: 32px;
+}
+.program-installed input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+.program-command {
+  margin: 0 0 0 28px;
+}
+.program-download {
+  white-space: nowrap;
+}
+.driver-group {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+.driver-group > summary {
+  min-height: 36px;
+  padding: 6px 0;
+}
+.driver-links {
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+.driver-links li {
+  margin: 0;
+}
+.driver-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  font-size: 12px;
+}
+.preset-panel {
+  margin-top: 12px;
+}
+.preset-panel h3 {
+  margin: 0 0 10px;
+}
+.preset-panel .links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.preset-panel button {
+  white-space: normal;
+}
+.preset-panel p {
+  font-size: 13px;
+}
+@media (min-width: 1250px) {
+  .program-actions {
+    justify-content: flex-start;
+  }
+  .program-download {
+    margin-left: auto;
+  }
+}
+@media (max-width: 470px) {
+  .program-actions,
+  .program-info p,
+  .program-command {
+    margin-left: 0;
+  }
+  .driver-links a,
+  .driver-group > summary {
+    min-height: 44px;
+  }
+  .program-installed {
+    min-height: 44px;
+  }
+  .setting-row > summary {
+    padding: 12px 10px;
+  }
+  .preset-panel {
+    padding: 12px;
+  }
+}

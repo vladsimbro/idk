@@ -1,11 +1,13 @@
+import hardwareScript from './hardware.ps1?raw'
+
 export interface Program {
   title: string
   desc: string
   url: string
   cmd?: string
-  id?: string
+  id: string
 }
-export const settings: Program[] = [
+export const settings: Omit<Program, 'id'>[] = [
   {
     title: 'Частота монитора',
     desc: 'Выбери нужный монитор и частоту обновления при родном разрешении.',
@@ -55,17 +57,25 @@ export const catalog: { title: string; items: Program[] }[] = [
         cmd: 'winget install --id Valve.Steam -e',
       },
       {
+        id: 'program-gog-galaxy',
         title: 'GOG Galaxy',
         desc: 'Установка и управление играми из библиотеки GOG.',
         url: 'https://www.gog.com/galaxy',
       },
-      { title: 'EA app', desc: 'Клиент для игр Electronic Arts.', url: 'https://www.ea.com/ea-app' },
       {
+        id: 'program-ea-app',
+        title: 'EA app',
+        desc: 'Клиент для игр Electronic Arts.',
+        url: 'https://www.ea.com/ea-app',
+      },
+      {
+        id: 'program-epic-games',
         title: 'Epic Games',
         desc: 'Игровой магазин',
         url: 'https://store.epicgames.com/download',
       },
       {
+        id: 'program-xbox',
         title: 'Xbox',
         desc: 'PC Game Pass и игры',
         url: 'https://www.xbox.com/apps/xbox-app-for-pc',
@@ -83,11 +93,13 @@ export const catalog: { title: string; items: Program[] }[] = [
         cmd: 'winget install --id Google.Chrome -e',
       },
       {
+        id: 'program-brave',
         title: 'Brave',
         desc: 'Браузер со встроенной блокировкой рекламы и трекеров.',
         url: 'https://brave.com/download/',
       },
       {
+        id: 'program-firefox',
         title: 'Firefox',
         desc: 'Браузер',
         url: 'https://www.mozilla.org/firefox/new/',
@@ -98,16 +110,19 @@ export const catalog: { title: string; items: Program[] }[] = [
     title: 'Общение',
     items: [
       {
+        id: 'program-signal',
         title: 'Signal',
         desc: 'Мессенджер; для настольной версии нужно приложение на телефоне.',
         url: 'https://signal.org/download/windows/',
       },
       {
+        id: 'program-telegram',
         title: 'Telegram',
         desc: 'Мессенджер',
         url: 'https://desktop.telegram.org/',
       },
       {
+        id: 'program-discord',
         title: 'Discord',
         desc: 'Голосовой чат',
         url: 'https://discord.com/download',
@@ -118,16 +133,19 @@ export const catalog: { title: string; items: Program[] }[] = [
     title: 'Диагностика',
     items: [
       {
+        id: 'program-hwinfo',
         title: 'HWiNFO',
         desc: 'Датчики и железо',
         url: 'https://www.hwinfo.com/download/',
       },
       {
+        id: 'program-crystaldiskinfo',
         title: 'CrystalDiskInfo',
         desc: 'Состояние дисков',
         url: 'https://crystalmark.info/en/software/crystaldiskinfo/',
       },
       {
+        id: 'program-msi-afterburner',
         title: 'MSI Afterburner',
         desc: 'Мониторинг GPU и FPS через RTSS',
         url: 'https://www.msi.com/Landing/afterburner/graphics-cards',
@@ -138,16 +156,19 @@ export const catalog: { title: string; items: Program[] }[] = [
     title: 'Мультимедиа',
     items: [
       {
+        id: 'program-sharex',
         title: 'ShareX',
         desc: 'Скриншоты, запись экрана и обработка изображений.',
         url: 'https://getsharex.com/downloads',
       },
       {
+        id: 'program-vlc',
         title: 'VLC',
         desc: 'Медиаплеер',
         url: 'https://www.videolan.org/vlc/',
       },
       {
+        id: 'program-obs-studio',
         title: 'OBS Studio',
         desc: 'Запись и стриминг',
         url: 'https://obsproject.com/',
@@ -158,37 +179,49 @@ export const catalog: { title: string; items: Program[] }[] = [
     title: 'Работа',
     items: [
       {
+        id: 'program-libreoffice',
         title: 'LibreOffice',
         desc: 'Офисный пакет для документов, таблиц и презентаций.',
         url: 'https://www.libreoffice.org/download/',
       },
       {
+        id: 'program-sumatrapdf',
         title: 'SumatraPDF',
         desc: 'Лёгкая программа для чтения PDF и электронных книг.',
         url: 'https://www.sumatrapdfreader.org/free-pdf-reader',
       },
-      { title: 'Bitwarden', desc: 'Менеджер паролей.', url: 'https://bitwarden.com/download/' },
       {
+        id: 'program-bitwarden',
+        title: 'Bitwarden',
+        desc: 'Менеджер паролей.',
+        url: 'https://bitwarden.com/download/',
+      },
+      {
+        id: 'program-git',
         title: 'Git',
         desc: 'Система контроля версий для разработчиков.',
         url: 'https://git-scm.com/install/win',
       },
       {
+        id: 'program-7-zip',
         title: '7-Zip',
         desc: 'Архиватор',
         url: 'https://www.7-zip.org/',
       },
       {
+        id: 'program-everything',
         title: 'Everything',
         desc: 'Поиск файлов',
         url: 'https://www.voidtools.com/',
       },
       {
+        id: 'program-powertoys',
         title: 'PowerToys',
         desc: 'Утилиты Windows',
         url: 'https://learn.microsoft.com/windows/powertoys/',
       },
       {
+        id: 'program-vs-code',
         title: 'VS Code',
         desc: 'Редактор кода',
         url: 'https://code.visualstudio.com/',
@@ -202,8 +235,16 @@ export const presets: Record<string, string[]> = {
   Минимальный: ['7-Zip', 'VLC'],
   Разработчик: ['Git', 'VS Code', '7-Zip', 'Everything', 'PowerToys'],
 }
-export const scanCommand =
-  "powershell -NoProfile -Command \"$ErrorActionPreference='Stop'; try { $o=[ordered]@{CPU=@(Get-CimInstance Win32_Processor | Select-Object Name);GPU=@(Get-CimInstance Win32_VideoController | Select-Object Name,@{Name='VRAMSource';Expression={'HardwareInformation.qwMemorySize'}},@{Name='VRAMBytes';Expression={ $id=$_.PNPDeviceID; try { $driver=(Get-ItemProperty -LiteralPath ('HKLM:\\SYSTEM\\CurrentControlSet\\Enum\\'+$id) -Name Driver -ErrorAction Stop).Driver; $v=(Get-ItemProperty -LiteralPath ('HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\'+$driver) -Name 'HardwareInformation.qwMemorySize' -ErrorAction Stop).'HardwareInformation.qwMemorySize'; if ($v -is [byte[]] -and $v.Length -eq 8) { [BitConverter]::ToUInt64($v,0) } elseif (($v -is [long] -or $v -is [uint64]) -and $v -gt 0) { [uint64]$v } else { $null } } catch { $null } }});Memory=@(Get-CimInstance Win32_PhysicalMemory | Select-Object Manufacturer,PartNumber,Capacity,Speed,ConfiguredClockSpeed);BIOS=@(Get-CimInstance Win32_BIOS | Select-Object SMBIOSBIOSVersion);RAM_GB=[math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory/1GB,1);Disks=@(Get-CimInstance Win32_DiskDrive | Select-Object Model,Size);Board=@(Get-CimInstance Win32_BaseBoard | Select-Object Manufacturer,Product);PC=@(Get-CimInstance Win32_ComputerSystem | Select-Object Manufacturer,Model);Windows=@(Get-CimInstance Win32_OperatingSystem | Select-Object Caption,BuildNumber,OSArchitecture)}; ConvertTo-Json -InputObject $o -Depth 4 -Compress | Set-Clipboard; Write-Host 'DONE. Report copied.' } catch { Write-Host ('ERROR: '+$_.Exception.Message) }\""
-export const programId = (item: Program) =>
-  item.id || 'program-' + item.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+// The script is also a readable .ps1. Separate statements with semicolons
+// so CMD receives one quoted argument, without expansion or continuation.
+const script = hardwareScript
+  .trim()
+  .split(/\r?\n/)
+  .map((line) => line.trim())
+  .join(' ')
+if (/["%!#\r\n]/.test(script) || script.length > 8000) {
+  throw new Error('Проверь кавычки, подстановки и длину команды CMD.')
+}
+export const scanCommand = 'powershell -NoProfile -NonInteractive -Command "' + script + '"'
+export const programId = (item: Program) => item.id
 export const programs = catalog.flatMap((group) => group.items)

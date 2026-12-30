@@ -4,7 +4,12 @@ import { steps, groups } from '../steps'
 import CommandBlock from './CommandBlock.vue'
 import AppIcon from './AppIcon.vue'
 import type { Notify } from '../composables/notices'
-const props = defineProps<{ done: Record<string, boolean>; notify: Notify; maintenance?: boolean }>()
+const props = defineProps<{
+  done: Record<string, boolean>
+  notify: Notify
+  maintenance?: boolean
+  nextId?: string
+}>()
 const emit = defineEmits<{ change: [id: string, value: boolean] }>()
 const tips: Record<string, string> = {
   vc: 'Системные библиотеки, необходимые многим приложениям.',
@@ -30,33 +35,43 @@ const grouped = computed(() =>
       Необязательно. Удаляй файлы предыдущей системы, только когда всё проверено и важные данные сохранены
       отдельно.
     </p>
-    <p v-else>
-      Выполни четыре обязательные проверки по порядку. Устанавливай драйверы и библиотеки только при
-      необходимости.
-    </p>
-    <details v-for="g in grouped" :key="g.title" class="category" open>
+    <p v-else>Выполни проверки по порядку. Драйверы и библиотеки устанавливай только при необходимости.</p>
+    <details
+      v-for="g in grouped"
+      :key="g.title"
+      class="category"
+      :open="maintenance || g.ids.includes('update')"
+    >
       <summary>{{ g.title }}</summary>
       <article
         v-for="s in g.steps"
         :key="s.id"
         :id="'step-' + s.id"
         class="step"
-        :class="[s.optional ? 'optional' : 'required', { done: done[s.id] }]"
+        :class="[
+          s.optional ? 'optional' : 'required',
+          { done: done[s.id], 'next-required': nextId === s.id },
+        ]"
       >
-        <input
-          class="js-only"
-          type="checkbox"
-          :aria-label="s.title + ': выполнено'"
-          :checked="!!done[s.id]"
-          @change="emit('change', s.id, ($event.target as HTMLInputElement).checked)"
-        />
+        <label class="step-check js-only"
+          ><input
+            type="checkbox"
+            :aria-label="s.title + ': выполнено'"
+            :checked="!!done[s.id]"
+            @change="emit('change', s.id, ($event.target as HTMLInputElement).checked)"
+        /></label>
         <div class="step-body">
           <details class="step-detail">
             <summary>
-              <span class="tag"
-                >{{ done[s.id] ? '[ OK ]' : '[ -- ]' }} ·
-                {{ s.optional ? 'ПО ЖЕЛАНИЮ' : 'ОБЯЗАТЕЛЬНО' }}</span
-              ><span class="step-title"><AppIcon :title="s.title" />{{ s.title }}</span>
+              <span class="tag">{{
+                done[s.id]
+                  ? 'ГОТОВО'
+                  : nextId === s.id
+                    ? 'СЛЕДУЮЩИЙ ШАГ'
+                    : s.optional
+                      ? 'ПО НЕОБХОДИМОСТИ'
+                      : 'ОБЯЗАТЕЛЬНО'
+              }}</span><span class="step-title"><AppIcon :title="s.title" />{{ s.title }}</span>
             </summary>
             <p>{{ s.desc }}</p>
             <div v-if="tips[s.id]" class="term">

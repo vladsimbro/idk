@@ -1,6 +1,6 @@
 {
   "name": "first-boot",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,8 +10,13 @@
     "preview": "vite preview --host 0.0.0.0",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "format": "prettier --write src tests scripts *.ts *.json *.html README.md .github/workflows/version.yml",
-    "format:check": "prettier --check src tests scripts *.ts *.json *.html README.md .github/workflows/version.yml"
+    "format": "prettier --write src tests scripts *.ts eslint.config.mjs *.json *.html README.md .github",
+    "format:check": "prettier --check src tests scripts *.ts eslint.config.mjs *.json *.html README.md .github",
+    "lint": "eslint src tests scripts *.ts eslint.config.mjs",
+    "audit:deps": "npm audit --audit-level=moderate",
+    "check:size": "node scripts/check-size.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "test:lighthouse": "node scripts/lighthouse.mjs"
   },
   "dependencies": {
     "@fontsource/jetbrains-mono": "^5.2.0",
@@ -19,13 +24,19 @@
     "vue": "^3.5.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.56.0",
     "@types/node": "^24.0.0",
     "@vitejs/plugin-vue": "^6.0.0",
+    "@vue/eslint-config-typescript": "^14.9.0",
+    "chrome-launcher": "^1.2.3",
+    "eslint": "^10.17.0",
+    "eslint-plugin-vue": "^10.14.0",
+    "lighthouse": "^13.9.1",
     "prettier": "^3.10.3",
     "typescript": "~5.9.0",
     "vite": "^7.0.0",
-    "vitest": "^3.2.0",
+    "vitest": "^4.1.12",
     "vue-tsc": "^3.0.0"
   }
 }

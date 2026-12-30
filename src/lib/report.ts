@@ -44,11 +44,26 @@ function validReport(d: unknown): d is RecordValue {
   return list(d.CPU).length + list(d.GPU).length > 0
 }
 
-function graphics(device: unknown): string {
+function unpack(candidate: unknown) {
+  if (!isObject(candidate)) return
+  const envelope = ['schema', 'version', 'data'].some((key) => Object.hasOwn(candidate, key))
+  if (!envelope) return validReport(candidate) ? { data: candidate, legacy: true } : undefined
+  if (candidate.schema !== 'first-boot.hardware' || candidate.version !== 1) return
+  const d = candidate.data
+  if (!validReport(d)) return
+  for (const key of ['CPU', 'GPU', 'Memory', 'BIOS', 'Disks', 'Board', 'PC', 'Windows']) {
+    if (key !== 'CPU' && key !== 'GPU' && !Object.hasOwn(d, key)) continue
+    const entries = d[key]
+    if (!Array.isArray(entries) || entries.length > 128 || !entries.every(isObject)) return
+  }
+  return { data: d, legacy: false }
+}
+
+function graphics(device: unknown, legacy: boolean): string {
   if (!isObject(device)) return str(device)
   // Older exports predate VRAMSource. Never substitute Win32_VideoController.AdapterRAM.
   const source = device.VRAMSource
-  const registry = source === undefined || source === 'HardwareInformation.qwMemorySize'
+  const registry = (legacy && source === undefined) || source === 'HardwareInformation.qwMemorySize'
   const bytes = num(device.VRAMBytes)
   const memory =
     registry && Number.isSafeInteger(bytes) && bytes >= 1048576
@@ -65,7 +80,7 @@ export function parseReport(raw: string): Profile {
     depth = 0,
     quote = false,
     escape = false
-  let data: RecordValue | undefined
+  let report: ReturnType<typeof unpack>
   for (let i = 0; i < raw.length; i++) {
     const ch = raw[i]
     if (depth && quote) {
@@ -78,25 +93,43 @@ export function parseReport(raw: string): Profile {
       quote = true
       continue
     }
-    if (ch === '{') {
+    if (ch === '{' || ch === '[') {
       if (!depth) start = i
       depth++
     }
-    if (ch === '}' && depth && --depth === 0) {
+    if ((ch === '}' || ch === ']') && depth && --depth === 0) {
       try {
         const candidate: unknown = JSON.parse(raw.slice(start, i + 1))
-        if (validReport(candidate)) {
-          data = candidate
-          break
-        }
+        const parsed = unpack(candidate)
+        if (parsed) report = parsed
       } catch {
         // A pasted console transcript can contain unrelated braces before the JSON.
       }
     }
   }
-  if (!data) throw Error('Не удалось распознать отчёт. Выполни команду заново и нажми «Получить результат».')
-  const d = data
-  const gpus = list(d.GPU).map(graphics).join('; ')
+  // The generated command outputs compressed JSON on a separate line. A broken
+  // console prefix can leave unmatched brackets; recover only complete lines,
+  // never a nested object from an invalid versioned envelope.
+  if (!report && depth > 0) {
+    for (const line of raw
+      .split(/\r?\n/)
+      .filter((line) => line.trimStart().startsWith('{'))
+      .slice(-16)) {
+      try {
+        const candidate: unknown = JSON.parse(line.trim())
+        const parsed = unpack(candidate)
+        if (parsed) report = parsed
+      } catch {
+        // Not a complete JSON line.
+      }
+    }
+  }
+  if (!report)
+    throw Error('Не удалось распознать отчёт. Выполни команду заново и нажми «Получить результат».')
+  const { data: d, legacy } = report
+  const gpus = list(d.GPU)
+    .map((device) => graphics(device, legacy))
+    .join('; ')
   const modules = list(d.Memory)
     .filter(isObject)
     .map((x) => {

@@ -1,0 +1,17 @@
+:root {
+  color-scheme: dark;
+  --bg: #111417;
+  --panel: #171d1c;
+  --panel-alt: #1b2222;
+  --text: #e3e7e6;
+  --muted: #aab8b0;
+  --accent: #a7e7b0;
+  --border: #3b4a45;
+  --track: #27332f;
+  --radius: 3px;
+  --motion-fast: 140ms;
+  --motion-normal: 200ms;
+  --ease-out: ease-out;
+  --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  --sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}

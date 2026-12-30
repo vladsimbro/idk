@@ -1,0 +1,330 @@
+button,
+a.link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel-alt);
+  color: var(--text);
+  padding: 8px 12px;
+  font: 700 12px/1.4 var(--mono);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background var(--motion-fast),
+    border-color var(--motion-fast),
+    color var(--motion-fast);
+}
+button:hover,
+a.link:hover {
+  background: #283b31;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+button.primary,
+a.primary,
+button[aria-pressed='true']:not(.guide-control) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #112419;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+.links a {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.guide-control {
+  font: 12px var(--sans);
+  color: var(--accent);
+  background: transparent;
+  border-color: var(--border);
+}
+.category {
+  margin: 20px 0;
+  border: 0;
+}
+.category > summary {
+  padding: 12px 0;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+.step {
+  display: grid;
+  gap: 12px;
+  background: #161b1e;
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  padding: 16px;
+  transition: background var(--motion-fast);
+}
+.step:last-child {
+  border-bottom: 1px solid var(--border);
+}
+.step.done {
+  background: #19261e;
+}
+.step input {
+  width: 18px;
+  height: 18px;
+  margin: 5px 0;
+  accent-color: var(--accent);
+}
+.step-body {
+  min-width: 0;
+}
+.step-detail {
+  margin: 0;
+}
+.step-detail > summary {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  position: relative;
+  padding-right: 24px;
+  list-style: none;
+  cursor: pointer;
+}
+.step-detail > summary::-webkit-details-marker,
+.tip::-webkit-details-marker {
+  display: none;
+}
+.step-detail > summary:after {
+  content: '⌄';
+  position: absolute;
+  right: 0;
+  top: 8px;
+  font-size: 20px;
+  color: var(--muted);
+}
+.step-detail[open] > summary:after {
+  content: '⌃';
+}
+.step-title {
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  overflow-wrap: anywhere;
+}
+.tag {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+}
+.done .tag {
+  color: var(--accent);
+}
+.app-icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: var(--accent);
+}
+.step-detail > p {
+  margin: 14px 0;
+}
+.optional {
+  border-left: 2px solid #718a7a;
+}
+.step:target,
+.diagnostic:target {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+details {
+  margin-top: 12px;
+}
+summary {
+  cursor: pointer;
+  color: var(--text);
+}
+.term details {
+  margin: 0;
+}
+.tip {
+  display: inline-grid;
+  place-items: center;
+  list-style: none;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  color: var(--accent);
+}
+.driver-links {
+  padding-left: 20px;
+}
+.driver-links li {
+  overflow-wrap: anywhere;
+}
+.diagnostic,
+.preset-panel {
+  border: 1px solid var(--border);
+  background: var(--panel);
+  padding: 17px;
+  margin: 20px 0;
+}
+.diagnostic h2 {
+  font-size: 15px;
+}
+.command {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  min-width: 0;
+  background: #101614;
+  border: 1px solid var(--border);
+  padding: 0 12px 12px;
+  margin: 12px 0;
+}
+.cmd-title {
+  grid-column: 1/-1;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 10px;
+  color: var(--accent);
+}
+pre {
+  align-self: center;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  margin: 0;
+  font: 12px/1.6 var(--mono);
+}
+.syntax-command {
+  color: #a7e7b0;
+}
+.syntax-option {
+  color: #a9c8ef;
+}
+.syntax-string {
+  color: #e5c992;
+}
+textarea {
+  width: 100%;
+  min-height: 100px;
+  padding: 12px;
+  background: #101614;
+  border: 1px solid var(--border);
+  color: var(--text);
+  font: 14px var(--sans);
+}
+#manual-paste textarea {
+  margin: 12px 0;
+}
+.hardware-grid {
+  display: grid;
+  grid-template-columns: minmax(80px, 1fr) minmax(0, 2fr);
+  border: 1px solid var(--border);
+  font: 13px var(--sans);
+}
+.hardware-grid dt,
+.hardware-grid dd {
+  margin: 0;
+  padding: 8px;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.hardware-grid dt {
+  color: var(--muted);
+}
+.hardware-grid dd {
+  color: var(--text);
+}
+.hardware-grid dt:last-of-type,
+.hardware-grid dd:last-of-type {
+  border-bottom: 0;
+}
+.preset-panel ul {
+  padding-left: 20px;
+}
+footer {
+  margin-top: 40px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font: 12px/1.6 var(--sans);
+}
+#bootlog {
+  display: flex;
+  gap: 14px;
+  color: var(--accent);
+}
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity var(--motion-normal);
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+[data-guide-host]:empty {
+  display: none;
+}
+.guide-card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  margin: 12px 0;
+  padding: 14px;
+  background: #1f3026;
+  border: 1px solid var(--accent);
+  color: var(--text);
+  font: 14px/1.5 var(--sans);
+}
+.guide-card div {
+  flex: 1;
+  min-width: 0;
+}
+.guide-card strong {
+  display: block;
+  color: var(--accent);
+  font: 700 10px var(--mono);
+}
+.guide-card p {
+  margin: 5px 0;
+  color: var(--text);
+}
+.guide-card button {
+  min-height: 32px;
+  white-space: nowrap;
+}
+.guide-inline {
+  position: static;
+}
+#fb-notices {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 100;
+  width: min(320px, calc(100vw - 40px));
+  pointer-events: none;
+}
+.fb-notice {
+  pointer-events: auto;
+  background: var(--panel-alt);
+  border: 1px solid var(--accent);
+  box-shadow: 0 8px 24px #0008;
+  padding: 14px;
+  font: 14px var(--sans);
+}
+.fb-notice p {
+  margin: 5px 0;
+  font-size: 13px;
+}
+.fb-notice .links {
+  margin-top: 12px;
+}

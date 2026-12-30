@@ -141,7 +141,7 @@ export const steps: Step[] = [
   },
 ]
 export const groups = [
-  { title: '01 / ОБЯЗАТЕЛЬНЫЕ ПРОВЕРКИ', ids: ['update', 'drivers', 'gpu', 'check'] },
-  { title: '02 / ПО НЕОБХОДИМОСТИ', ids: ['winget', 'vc', 'dx'] },
-  { title: '05 / ОЧИСТКА', ids: ['old'] },
+  { title: 'Обязательные проверки', ids: ['update', 'drivers', 'gpu', 'check'] },
+  { title: 'По необходимости', ids: ['winget', 'vc', 'dx'] },
+  { title: 'Очистка', ids: ['old'] },
 ]

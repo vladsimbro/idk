@@ -1,44 +1,45 @@
 import { ref, readonly } from 'vue'
-type Notice = { id: number; title: string; message: string; kind: 'normal' | 'update'; version?: string }
+
+type Notice = { id: number; title: string; message: string; undo?: () => void }
 export function useNotices() {
-  const queue = ref<Notice[]>([])
-  let id = 0,
-    timer: ReturnType<typeof setTimeout> | undefined
-  function next() {
-    if (timer) clearTimeout(timer)
-    timer = undefined
-    if (queue.value[0]?.kind === 'normal') timer = setTimeout(dismiss, 3200)
-  }
+  const notice = ref<Notice>()
+  const updateVersion = ref('')
+  let id = 0
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let dismissedVersion = ''
   function dismiss() {
-    queue.value.shift()
-    next()
+    clearTimeout(timer)
+    notice.value = undefined
   }
-  function push(title: string, message: string) {
-    const wasNormal = queue.value[0]?.kind === 'normal'
-    if (queue.value.filter((x) => x.kind === 'normal').length >= 8) return
-    const notice: Notice = { id: ++id, title, message, kind: 'normal' }
-    const index = queue.value.findIndex((x) => x.kind === 'update')
-    if (index < 0) queue.value.push(notice)
-    else queue.value.splice(index, 0, notice)
-    if (!wasNormal) next()
+  function push(title: string, message: string, undo?: () => void) {
+    // Never queue dozens of stale success messages. An undo stays available until dismissed/used.
+    if (notice.value?.undo && !undo) return
+    clearTimeout(timer)
+    notice.value = { id: ++id, title, message, undo }
+    if (!undo) timer = setTimeout(dismiss, 3500)
+  }
+  function undo() {
+    const action = notice.value?.undo
+    dismiss()
+    action?.()
+    push('Действие отменено', 'Отметки восстановлены.')
   }
   function update(version: string) {
-    if (queue.value.some((x) => x.kind === 'update' && x.version === version)) return
-    const wasNormal = queue.value[0]?.kind === 'normal'
-    queue.value = queue.value.filter((x) => x.kind !== 'update')
-    queue.value.push({
-      id: ++id,
-      title: 'Доступно обновление сайта',
-      message: 'Доступна версия ' + version,
-      kind: 'update',
-      version,
-    })
-    if (!wasNormal) next()
+    if (version !== dismissedVersion) updateVersion.value = version
   }
-  function clear() {
-    if (timer) clearTimeout(timer)
-    queue.value = []
+  function dismissUpdate() {
+    dismissedVersion = updateVersion.value
+    updateVersion.value = ''
   }
-  return { queue: readonly(queue), push, update, dismiss, clear }
+  return {
+    notice: readonly(notice),
+    updateVersion: readonly(updateVersion),
+    push,
+    undo,
+    update,
+    dismiss,
+    dismissUpdate,
+    clear: dismiss,
+  }
 }
 export type Notify = (title: string, message: string) => void

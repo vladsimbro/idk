@@ -8,6 +8,7 @@ test('persists required and optional steps and resets progress', async ({ page }
   const progress = page.getByRole('progressbar', { name: 'Прогресс установки' })
 
   await expect(progress).toHaveAttribute('aria-valuenow', '0')
+  await page.getByText('По необходимости', { exact: true }).click()
   await optional.check()
   await expect(progress).toHaveAttribute('aria-valuenow', '0')
   await required.check()
@@ -15,16 +16,19 @@ test('persists required and optional steps and resets progress', async ({ page }
   await page.reload()
 
   await expect(required).toBeChecked()
+  await page.getByText('По необходимости', { exact: true }).click()
   await expect(optional).toBeChecked()
   await expect(progress).toHaveAttribute('aria-valuenow', '25')
 
-  await page.getByRole('button', { name: 'Сбросить' }).click()
+  await page.getByText('Управление прогрессом', { exact: true }).click()
+  await page.getByRole('button', { name: 'Сбросить обязательные' }).click()
   await expect(required).not.toBeChecked()
-  await expect(optional).not.toBeChecked()
+  await expect(optional).toBeChecked()
   await expect(progress).toHaveAttribute('aria-valuenow', '0')
   await page.reload()
   await expect(required).not.toBeChecked()
-  await expect(optional).not.toBeChecked()
+  await page.getByText('По необходимости', { exact: true }).click()
+  await expect(optional).toBeChecked()
   await expect(progress).toHaveAttribute('aria-valuenow', '0')
 })
 
@@ -33,7 +37,8 @@ test.describe('without JavaScript', () => {
 
   test('serves readable static instructions and expandable commands', async ({ page }) => {
     await page.goto('/')
-    await expect(page.getByRole('heading', { name: /FIRST BOOT/ })).toBeVisible()
+    await expect(page.getByRole('heading', { name: /Подготовка системы/ })).toBeVisible()
+    await page.locator('#diagnostic > details > summary').click()
     await page.getByText('Посмотреть команду', { exact: true }).click()
     await expect(page.locator('#diagnostic code')).toContainText('Get-CimInstance Win32_Processor')
     await expect(page.getByText(/При отключённом JavaScript/)).toBeVisible()
@@ -49,6 +54,7 @@ test.describe('without JavaScript', () => {
 
 test('validates manual reports and downloads a readable TXT', async ({ page }) => {
   await page.goto('/')
+  await page.locator('#diagnostic > details > summary').click()
   await page.getByText('Вставить отчёт вручную', { exact: true }).click()
   const input = page.getByRole('textbox', { name: 'Отчёт о комплектующих' })
   const analyze = page.getByRole('button', { name: 'Показать комплектующие' })
@@ -129,10 +135,12 @@ test('shows a contextual guide, remembers dismissals and honours the guide toggl
   await heading.scrollIntoViewIfNeeded()
   await expect(hardwareHint).toBeHidden()
 
+  await page.locator('.help-menu:not(.progress-actions) > summary').click()
   await page.getByRole('button', { name: 'Отключить подсказки' }).click()
   await heading.scrollIntoViewIfNeeded()
   await expect(guide).toBeHidden()
   await page.reload()
+  await page.locator('.help-menu:not(.progress-actions) > summary').click()
   const enable = page.getByRole('button', { name: 'Включить подсказки' })
   await expect(enable).toBeVisible()
 
@@ -170,6 +178,7 @@ test('hydrates the pre-rendered page without browser errors', async ({ page }) =
   })
   await page.goto('/')
   await expect(page.locator('.interactive')).toBeVisible()
+  await page.locator('#diagnostic > details > summary').click()
   await expect(page.getByRole('button', { name: 'Копировать команду' })).toBeVisible()
   expect(errors).toEqual([])
 })
@@ -181,8 +190,8 @@ test('keeps mandatory checks first, programs unique and cleanup last', async ({ 
     .evaluateAll((elements) => elements.map((element) => element.id))
   expect(requiredIds).toEqual(['step-update', 'step-drivers', 'step-gpu', 'step-check'])
   expect(
-    await page.locator('main > section[id]').evaluateAll((elements) => elements.map((element) => element.id)),
-  ).toEqual(['network', 'diagnostic', 'steps', 'settings', 'extras', 'maintenance', 'changelog'])
+    await page.locator('main section[id]').evaluateAll((elements) => elements.map((element) => element.id)),
+  ).toEqual(['steps', 'diagnostic', 'network', 'settings', 'extras', 'maintenance', 'changelog'])
   const names = await page.locator('.catalog article h3').allTextContents()
   expect(new Set(names.map((name) => name.trim().toLowerCase())).size).toBe(names.length)
   expect(names).toContain('Steam')
@@ -212,6 +221,7 @@ test('no JavaScript on a narrow phone still provides navigation and readable row
   })
   const page = await context.newPage()
   await page.goto('/')
+  await page.getByRole('button', { name: /Разделы сайта/ }).click()
   await expect(
     page.getByRole('navigation', { name: 'Разделы сайта' }).getByRole('link', { name: 'План установки' }),
   ).toBeVisible()
@@ -228,6 +238,7 @@ test('offers Happ directly when individual download links are inaccessible', asy
   await page.goto('/')
   const section = page.locator('#network')
   await expect(section.getByRole('heading', { name: 'Не открываются ссылки?' })).toBeVisible()
+  await section.locator('summary').click()
   await expect(section.getByRole('link', { name: 'Скачать Happ x64 ↓' })).toBeVisible()
   await expect(section.getByText('Нет подключения к интернету?', { exact: true })).toHaveCount(0)
 })
@@ -261,12 +272,58 @@ test('settings expand independently and catalog rows fit a narrow phone', async 
   await expect(page.getByRole('link', { name: 'Открыть параметры ↗' })).toHaveCount(0)
   await rows.first().locator('summary').first().click()
   await expect(rows.first().getByRole('link', { name: 'Открыть параметры ↗' })).toBeVisible()
-  await rows.first().getByText('Команда для CMD', { exact: true }).click()
   await expect(rows.first().locator('code')).toHaveText('start ms-settings:display-advanced')
   await page.locator('.catalog summary').filter({ hasText: 'Работа' }).click()
   await expect(page.locator('.catalog .program-row:visible')).toHaveCount(8)
-  await expect(page.getByRole('link', { name: 'Скачать LibreOffice' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Сайт LibreOffice' })).toBeVisible()
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
   ).toBe(0)
+})
+
+test('reset preserves optional marks and supports undo', async ({ page }) => {
+  await page.goto('/')
+  const required = page.getByRole('checkbox', { name: 'Обновления Windows: выполнено' })
+  await required.check()
+  await page.getByText('Управление прогрессом', { exact: true }).click()
+  await page.getByRole('button', { name: 'Сбросить обязательные' }).click()
+  await expect(required).not.toBeChecked()
+  await page.getByRole('button', { name: 'Отменить' }).click()
+  await expect(required).toBeChecked()
+})
+
+test('clipboard error preserves the previous successful report', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('#diagnostic > details > summary').click()
+  await page.getByText('Вставить отчёт вручную', { exact: true }).click()
+  await page
+    .getByRole('textbox', { name: 'Отчёт о комплектующих' })
+    .fill(
+      JSON.stringify({ CPU: [{ Name: 'Sample processor' }], GPU: [{ Name: 'Sample graphics' }], RAM_GB: 16 }),
+    )
+  await page.getByRole('button', { name: 'Показать комплектующие' }).click()
+  await expect(page.getByText('Sample processor', { exact: true })).toBeVisible()
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        readText: async () => {
+          throw new DOMException('Denied', 'NotAllowedError')
+        },
+      },
+    }),
+  )
+  await page.getByRole('button', { name: 'Получить результат' }).click()
+  await expect(page.getByText('Sample processor', { exact: true })).toBeVisible()
+})
+
+test('mobile menu closes with Escape and keeps focus', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  const toggle = page.getByRole('button', { name: /Разделы сайта/ })
+  await toggle.click()
+  await page.getByRole('link', { name: 'Комплектующие', exact: true }).focus()
+  await page.keyboard.press('Escape')
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await expect(toggle).toBeFocused()
 })

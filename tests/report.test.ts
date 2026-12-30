@@ -88,3 +88,59 @@ describe('parseReport', () => {
     expect(() => parseReport(raw)).toThrow('Отчёт слишком большой')
   })
 })
+
+describe('hardware envelope', () => {
+  const data = {
+    CPU: [{ Name: 'CPU' }],
+    GPU: [{ Name: 'GPU', VRAMBytes: gibibyte * 8, VRAMSource: 'HardwareInformation.qwMemorySize' }],
+  }
+  const envelope = { schema: 'first-boot.hardware', version: 1, data }
+
+  it('accepts a versioned report after terminal output and a legacy report', () => {
+    const raw = 'C:\\> {"CPU":"old","GPU":[]}\r\n' + JSON.stringify(envelope, null, 2)
+    const profile = Object.fromEntries(parseReport(raw))
+    expect(profile['Процессор']).toBe('CPU')
+    expect(profile['Видеокарта']).toContain('8 ГБ')
+  })
+
+  it('requires explicit registry provenance for current reports', () => {
+    const raw = JSON.stringify({
+      ...envelope,
+      data: { ...data, GPU: [{ Name: 'GPU', VRAMBytes: gibibyte }] },
+    })
+    expect(Object.fromEntries(parseReport(raw))['Видеокарта']).toContain('диспетчере задач')
+  })
+
+  it.each([
+    { ...envelope, version: 2 },
+    { ...envelope, schema: 'other', ...data },
+    { ...envelope, data: { ...data, CPU: 'wrong shape' } },
+    { ...envelope, data: { ...data, GPU: [{ Name: {} }] } },
+    { ...envelope, data: { ...data, Disks: [null] } },
+    [data],
+    { ...data, GPU: Array(129).fill({ Name: 'GPU' }) },
+  ])('does not downgrade invalid envelopes or nested arrays to legacy reports', (value) => {
+    expect(() => parseReport(JSON.stringify(value))).toThrow('Не удалось распознать отчёт')
+  })
+
+  it('does not allow injected TXT lines or bidi overrides in device names', () => {
+    const raw = JSON.stringify({ CPU: 'Test\r\nWindows\u202e', GPU: [] })
+    expect(Object.fromEntries(parseReport(raw))['Процессор']).toBe('Test  Windows')
+  })
+})
+
+it('produces a single quoted CMD argument for a local hardware read', async () => {
+  const { scanCommand } = await import('../src/content')
+  expect(scanCommand).toMatch(/^powershell -NoProfile -NonInteractive -Command "[^"%!\r\n]+"$/)
+  expect(scanCommand.length).toBeLessThan(8191)
+  expect(scanCommand).toContain("schema = 'first-boot.hardware'")
+  expect(scanCommand).toContain('Set-Clipboard -Value $json')
+  expect(scanCommand).not.toMatch(
+    /AdapterRAM|Win32_PnPSignedDriver|pnputil|winget|Invoke-WebRequest|Invoke-RestMethod|Set-ItemProperty/i,
+  )
+})
+
+it('recovers complete JSON lines after broken console prefixes', () => {
+  const profile = parseReport('CMD error {\n' + JSON.stringify({ CPU: [{ Name: 'Recovery CPU' }], GPU: [] }))
+  expect(profile.find(([name]) => name === 'Процессор')?.[1]).toBe('Recovery CPU')
+})
