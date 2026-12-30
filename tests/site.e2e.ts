@@ -191,7 +191,7 @@ test('keeps mandatory checks first, programs unique and cleanup last', async ({ 
   expect(requiredIds).toEqual(['step-update', 'step-drivers', 'step-gpu', 'step-check'])
   expect(
     await page.locator('main section[id]').evaluateAll((elements) => elements.map((element) => element.id)),
-  ).toEqual(['steps', 'diagnostic', 'network', 'settings', 'extras', 'maintenance', 'changelog'])
+  ).toEqual(['steps', 'settings', 'extras', 'maintenance', 'diagnostic', 'network', 'changelog'])
   const names = await page.locator('.catalog article h3').allTextContents()
   expect(new Set(names.map((name) => name.trim().toLowerCase())).size).toBe(names.length)
   expect(names).toContain('Steam')
@@ -326,4 +326,25 @@ test('mobile menu closes with Escape and keeps focus', async ({ page }) => {
   await page.keyboard.press('Escape')
   await expect(toggle).toHaveAttribute('aria-expanded', 'false')
   await expect(toggle).toBeFocused()
+})
+
+test('keeps task sections in a single readable column and tools separate', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  const bounds = await page
+    .locator('#steps, #settings, #extras, #maintenance, .tools-panel')
+    .evaluateAll((sections) =>
+      sections.map((section) => {
+        const { x, y, width, bottom } = section.getBoundingClientRect()
+        return { x, y, width, bottom }
+      }),
+    )
+  for (let i = 1; i < bounds.length; i++) {
+    expect(bounds[i].x).toBeCloseTo(bounds[0].x, 0)
+    expect(bounds[i].width).toBeCloseTo(bounds[0].width, 0)
+    expect(bounds[i].y).toBeGreaterThan(bounds[i - 1].bottom)
+  }
+  const guide = page.getByRole('complementary', { name: 'Подсказка' })
+  await expect(guide.getByText('Нажми на заголовок, чтобы увидеть подробности.')).toBeVisible()
+  await expect(guide.getByText('Команду можно скопировать одним нажатием.')).toBeHidden()
 })

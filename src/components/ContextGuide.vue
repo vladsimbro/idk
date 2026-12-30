@@ -39,6 +39,13 @@ function hide() {
   active.value = undefined
 }
 function visible(el: HTMLElement) {
+  // A collapsed native disclosure may still report a layout rect during CSS transitions.
+  for (let parent = el.parentElement; parent; parent = parent.parentElement) {
+    if (parent instanceof HTMLDetailsElement && !parent.open) {
+      const summary = parent.querySelector(':scope > summary')
+      if (!summary?.contains(el)) return false
+    }
+  }
   const rect = el.getBoundingClientRect()
   return (
     rect.width > 0 &&

@@ -100,7 +100,7 @@ onUnmounted(() => {
       <SectionNav :ready="ready" :tick="tick" />
       <main id="main">
         <header class="topbar">
-          <span class="topbar-path">first-boot / plan</span>
+          <span class="topbar-path">Руководство по настройке Windows 11</span>
           <span class="status">v{{ version }}</span>
           <details class="help-menu progress-actions js-only">
             <summary>Управление прогрессом</summary>
@@ -132,7 +132,6 @@ onUnmounted(() => {
         </header>
         <div class="hero plan-top">
           <div class="hero-copy">
-            <small>РУКОВОДСТВО / WINDOWS 11</small>
             <h1>
               Подготовка системы<span class="cursor" :class="{ 'boot-once': bootlog }" aria-hidden="true"
                 >_</span
@@ -153,19 +152,24 @@ onUnmounted(() => {
             @next="selectNext"
           />
         </div>
-        <div class="plan-grid">
+        <div class="plan-section">
           <StepList :done="done" :notify="notify" :next-id="nextId" @change="change" />
-          <aside class="tools-panel" aria-label="Инструменты">
-            <h2>Инструменты</h2>
-            <HardwareScanner :notify="notify" @dirty="reportDirty = $event" />
-            <AccessHelp />
-          </aside>
         </div>
-        <div class="extra-sections">
+        <div class="section-block">
           <WindowsSettings :notify="notify" />
+        </div>
+        <div class="section-block">
           <ProgramCatalog :notify="notify" :done="done" @change="change" />
         </div>
-        <StepList :done="done" :notify="notify" maintenance @change="change" />
+        <div class="section-block">
+          <StepList :done="done" :notify="notify" maintenance @change="change" />
+        </div>
+        <aside class="section-block tools-panel" aria-label="Инструменты">
+          <h2>Инструменты</h2>
+          <p>Если нужно узнать характеристики ПК или открыть недоступные сайты.</p>
+          <HardwareScanner :notify="notify" @dirty="reportDirty = $event" />
+          <AccessHelp />
+        </aside>
         <ReleaseHistory :history="history" />
         <SiteFooter />
       </main>

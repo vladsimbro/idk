@@ -8,9 +8,6 @@
   main {
     padding: 25px 24px 50px;
   }
-  .plan-grid {
-    gap: 17px;
-  }
 }
 @media (max-width: 800px) {
   html {
@@ -53,11 +50,6 @@
   }
   main {
     padding: 24px 18px 40px;
-  }
-  .plan-grid,
-  .extra-sections {
-    grid-template-columns: 1fr;
-    gap: 23px;
   }
   .hero,
   .plan-top {

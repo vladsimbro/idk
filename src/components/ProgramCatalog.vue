@@ -50,7 +50,9 @@ const recommended = computed(() =>
     <div class="catalog">
       <template v-for="g in catalog" :key="g.title"
         ><details class="category">
-          <summary>{{ g.title }} · {{ g.items.length }}</summary>
+          <summary>
+            <span>{{ g.title }}</span><span class="category-count">{{ g.items.length }}</span>
+          </summary>
           <div class="program-list">
             <article
               v-for="item in g.items"

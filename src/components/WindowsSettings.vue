@@ -8,6 +8,7 @@ defineProps<{ notify: Notify }>()
 <template>
   <section id="settings">
     <h2>Настройка Windows</h2>
+    <p>После обязательных проверок настрой параметры системы под себя.</p>
     <div class="settings-list">
       <details v-for="item in settings" :key="item.title" class="setting-row">
         <summary>

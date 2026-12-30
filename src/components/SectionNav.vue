@@ -38,9 +38,15 @@ watch(
   () => {
     let id = 'steps'
     const top = Math.min(150, innerHeight * 0.3)
-    for (const [key] of navigation.slice(0, 4))
+    for (const [key] of navigation)
       if ((document.getElementById(key)?.getBoundingClientRect().top ?? Infinity) <= top) id = key
-    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) id = 'maintenance'
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) {
+      const hash = location.hash.slice(1)
+      if (navigation.some(([key]) => key === hash)) {
+        const rect = document.getElementById(hash)?.getBoundingClientRect()
+        if (rect && rect.bottom > 0 && rect.top < innerHeight) id = hash
+      }
+    }
     current.value = id
   },
 )
@@ -50,10 +56,22 @@ watch(
     <a class="brand" href="#main" aria-label="FIRST BOOT, к началу"
       ><span class="brand-mark" aria-hidden="true">&gt;_</span> FIRST BOOT</a
     >
-    <div class="nav-title">РАЗДЕЛЫ</div>
+    <div class="nav-title">НАСТРОЙКА</div>
     <nav class="desktop-nav" aria-label="Разделы сайта">
       <a
-        v-for="[id, text] in navigation"
+        v-for="[id, text] in navigation.slice(0, 4)"
+        :key="id"
+        :href="'#' + id"
+        :class="{ current: ready && current === id }"
+        :aria-current="ready && current === id ? 'location' : undefined"
+        @click="select(id)"
+        >{{ text }}</a
+      >
+    </nav>
+    <div class="nav-title nav-tools-title">ИНСТРУМЕНТЫ</div>
+    <nav class="desktop-nav tool-nav" aria-label="Инструменты">
+      <a
+        v-for="[id, text] in navigation.slice(4)"
         :key="id"
         :href="'#' + id"
         :class="{ current: ready && current === id }"

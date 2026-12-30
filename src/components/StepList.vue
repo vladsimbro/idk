@@ -63,7 +63,7 @@ const grouped = computed(() =>
         <div class="step-body">
           <details class="step-detail">
             <summary>
-              <span class="tag">{{
+              <span class="tag" :class="{ 'tag-redundant': !s.optional && !done[s.id] && nextId !== s.id }">{{
                 done[s.id]
                   ? 'ГОТОВО'
                   : nextId === s.id
